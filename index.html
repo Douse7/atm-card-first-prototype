@@ -5,7 +5,13 @@
 <style>[hidden]{display:none!important}body{margin:0}</style>
 <title>급할수록 놓치는 카드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="편의점 무인 ATM의 카드·현금 반환 순서를 기존 방식(A)과 개선안(B)으로 비교해 보는 사용자 테스트용 웹 프로토타입">
+<meta name="description" content="편의점 무인 ATM의 카드·현금 반환 순서를 기존 방식(A)과 개선안(B)으로 비교하는 사용자 테스트 도구. 관찰 기록, 거래 직후 설문, 조건별 결과 비교와 CSV 내보내기를 지원합니다.">
+<meta name="theme-color" content="#0e3a58">
+<meta property="og:type" content="website">
+<meta property="og:title" content="급할수록 놓치는 카드 — ATM 반환 순서 사용자 테스트">
+<meta property="og:description" content="카드를 먼저 돌려주는 ATM은 카드 분실을 줄일까? 기존 방식(A)과 개선안(B)을 같은 과업으로 비교하는 테스트 도구">
+<meta property="og:url" content="https://douse7.github.io/atm-card-first-prototype/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e3a58'/%3E%3Crect x='12' y='18' width='40' height='28' rx='4' fill='%23f0a417'/%3E%3Crect x='17' y='25' width='9' height='7' rx='1.5' fill='%2300000040'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
@@ -57,7 +63,7 @@ main .wrap{padding-block:22px 48px}
 
 /* lab layout */
 .lab{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(250px,310px);gap:20px;align-items:start}
-@media (max-width:1060px){.lab{grid-template-columns:1fr}.atm-col{order:-1}}
+@media (max-width:1060px){.lab{grid-template-columns:1fr}.lab > .atm-col{order:-1}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel h2{font-size:15px}
 .label{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500}
@@ -208,7 +214,7 @@ mark.m-card{background:var(--card);color:var(--card-ink);padding:0 6px;border-ra
 .scale span{display:grid;place-items:center;width:44px;height:40px;border:1px solid var(--line);border-radius:8px;font-family:var(--f-num);font-weight:700;background:var(--bg)}
 .scale input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .scale input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-.scale .end{font-size:12px;color:var(--muted)}
+.scale .end{font-size:12px;color:var(--muted);white-space:nowrap}
 textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
 
 /* results */
@@ -221,7 +227,8 @@ textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);bo
 .metric{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .metric:last-child{border-bottom:none}
 .metric .mh{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
-.metric .mh small{color:var(--muted);font-weight:400;font-size:12px}
+.metric .mh small{color:var(--muted);font-weight:400;font-size:12px;text-align:right}
+@media (max-width:560px){.metric .mh{flex-direction:column;gap:0}.metric .mh small{text-align:left}}
 .bar-row{display:grid;grid-template-columns:22px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
 .bar-row b{font-family:var(--f-num)}
 .bar-track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
@@ -257,6 +264,64 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
 .cols .panel ul{padding-left:18px}
 .refs{font-size:13px;color:var(--muted);padding-left:18px;margin:0}
 
+/* brand mark */
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:38px;height:38px;flex:none;border-radius:10px;background:var(--screen);display:grid;place-items:center}
+.brand .mark svg{width:24px;height:16px;color:var(--card)}
+.top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* guide */
+.guide{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.guide summary{cursor:pointer;padding:9px 12px;font-weight:500;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"+";font-family:var(--f-num);color:var(--muted)}
+.guide[open] summary::after{content:"–"}
+.guide ol{margin:0;padding:0 12px 12px 30px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.guide ol b{color:var(--ink);font-weight:500}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.status.live i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.status.done i{background:var(--accent)}
+.btn.block{width:100%}
+.btn.ghost{background:transparent}
+.btn.confirming{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+
+/* stepper */
+.stepper{width:100%;max-width:540px;display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.stepper li{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);text-align:center}
+.stepper li::before{content:"";height:4px;border-radius:2px;background:var(--line)}
+.stepper li.done::before{background:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.stepper li.now::before{background:var(--accent)}
+.stepper li.now{color:var(--ink);font-weight:500}
+.stepper span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.stepper li:not(.now) span{visibility:hidden}}
+
+/* task card (participant view) */
+.task{display:none;width:100%;max-width:540px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--card);border-radius:var(--r);padding:14px 16px}
+.task .label{margin:0 0 2px}
+.task p{margin:0;font-size:16px;font-weight:500}
+.exit-focus{display:none}
+
+/* participant (focus) mode */
+body.focus .top .nav,body.focus .lab > aside,body.focus .stepper,body.focus footer{display:none}
+body.focus .lab{grid-template-columns:minmax(0,1fr)}
+body.focus .task{display:block}
+body.focus .exit-focus{display:inline-flex}
+body.focus .enter-focus{display:none}
+body.focus .brand small{visibility:hidden}
+body.focus .researcher-only{display:none}
+
+/* results extras */
+.tbl-wrap details summary{cursor:pointer;color:var(--accent);font-size:12px}
+.tbl-wrap details ol{margin:6px 0 0;padding-left:18px;font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:normal;max-width:520px}
+.empty-state{padding:28px 16px;text-align:center;color:var(--muted)}
+
+/* footer */
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding-block:18px calc(18px + env(safe-area-inset-bottom,0px))}
+footer a{color:inherit}
+
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
@@ -264,14 +329,20 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <small>HCI 프로젝트 · 편의점 무인 ATM 반환 순서 개선</small>
-      <h1>급할수록 놓치는 카드</h1>
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 32"><rect x="1" y="1" width="46" height="30" rx="4" fill="currentColor"/><rect x="7" y="9" width="10" height="8" rx="1.5" fill="#00000038"/></svg></span>
+      <div>
+        <small>편의점 무인 ATM 반환 순서 사용자 테스트</small>
+        <h1>급할수록 놓치는 카드</h1>
+      </div>
     </div>
-    <nav class="nav" aria-label="화면 전환">
-      <a href="#lab" data-nav="lab">테스트</a>
-      <a href="#results" data-nav="results">결과</a>
-      <a href="#plan" data-nav="plan">기획 요약</a>
-    </nav>
+    <div class="top-actions">
+      <nav class="nav" aria-label="화면 전환">
+        <a href="#lab" data-nav="lab">테스트</a>
+        <a href="#results" data-nav="results">결과</a>
+        <a href="#plan" data-nav="plan">프로젝트 소개</a>
+      </nav>
+      <button class="btn ghost exit-focus" id="exitFocus" title="Esc 키로도 돌아갈 수 있습니다">연구자 화면으로</button>
+    </div>
   </div>
 </header>
 
@@ -282,6 +353,16 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
 <section id="v-lab" class="lab">
   <aside class="panel" aria-label="연구자 패널">
     <h2>연구자 패널</h2>
+    <details class="guide" id="guide">
+      <summary>진행 방법</summary>
+      <ol>
+        <li><b>참여자 ID</b>와 <b>비교 조건</b>을 정합니다.</li>
+        <li><b>새 테스트 시작</b>을 누릅니다.</li>
+        <li><b>참여자 화면으로 전환</b>해 기기를 넘겨줍니다. 조건과 기록은 가려집니다.</li>
+        <li>참여자가 과업 안내대로 출금하고 <b>자리 떠나기</b>를 누르면 설문이 나옵니다.</li>
+        <li>설문을 저장하고 <b>결과</b>에서 A·B를 비교합니다.</li>
+      </ol>
+    </details>
     <div class="field">
       <label class="label" for="pid">참여자 ID (가명)</label>
       <input type="text" id="pid" maxlength="12" autocomplete="off">
@@ -297,13 +378,15 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
     <div class="cond-desc" id="condDesc"></div>
     <label class="check"><input type="checkbox" id="pressureOpt"><span>시간 압박 재현<small>뒤에 대기자가 있다는 표시와 경과 시간을 보여 줍니다 (Ch04 실험실 효과 보완)</small></span></label>
     <label class="check"><input type="checkbox" id="beepA"><span>A 조건에도 카드 미회수 경고음<small>Ch05 관찰 기기에는 경고음이 있었음 (4초는 가정값)</small></span></label>
-    <div class="row">
-      <button class="btn primary" id="startBtn">새 테스트 시작</button>
-    </div>
+    <div class="status" id="status" role="status"><i></i><span></span></div>
+    <button class="btn primary block" id="startBtn">새 테스트 시작</button>
+    <button class="btn block enter-focus" id="enterFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>참여자 화면으로 전환</button>
     <p class="trial-info" id="trialInfo"></p>
   </aside>
 
   <div class="atm-col">
+    <div class="task" id="task" aria-live="polite"><p class="label">과업</p><p id="taskText"></p></div>
+    <ol class="stepper" id="stepper" aria-label="진행 단계"></ol>
     <div id="atmWrap" class="atm-col" style="width:100%">
       <div class="atm" id="atm">
         <div class="atm-plate"><span>CONVENIENCE ATM</span><b>24H · 타행 제휴</b></div>
@@ -338,6 +421,7 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
       <p>Ch03에서 정한 지표(카드 회수 성공률, 반환 순서 예측 가능성)와 Ch04 연구질문에 필요한 시간·오류 기록을 조건별로 모았습니다. 3~5명 규모라 통계 검정이 아니라 방향 확인용입니다.</p>
     </div>
     <div class="row">
+      <button class="btn primary" id="dlCsv">CSV 파일 받기</button>
       <button class="btn" id="copyCsv">CSV 복사</button>
       <button class="btn danger" id="clearBtn">기록 전체 삭제</button>
     </div>
@@ -353,8 +437,8 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
     <div class="panel"><h2>가설 판정 메모</h2><div id="verdict" style="font-size:14px;display:flex;flex-direction:column;gap:8px"></div></div>
   </div>
   <h2 style="font-size:17px;margin:24px 0 10px">시행별 기록</h2>
-  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>참여자</th><th>조건</th><th>반환 순서</th><th>카드</th><th>총 시간</th><th>메뉴 탐색</th><th>안내 확인</th><th>경고음</th><th>예측</th><th>불안</th><th>의견</th></tr></thead><tbody id="tbody"></tbody></table></div>
-  <p class="empty" style="margin-top:10px">기록은 이 브라우저에만 저장됩니다. 제출하거나 옮길 때는 <b>CSV 복사</b>로 스프레드시트에 붙여 넣으세요.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>참여자</th><th>조건</th><th>반환 순서</th><th>카드</th><th>총 시간</th><th>메뉴 탐색</th><th>안내 확인</th><th>경고음</th><th>예측</th><th>불안</th><th>의견</th><th>상세 기록</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p class="empty" style="margin-top:10px">기록은 이 브라우저에만 저장됩니다. 제출하거나 옮길 때는 <b>CSV 파일 받기</b>로 내려받아 스프레드시트에서 여세요.</p>
 </section>
 
 <!-- 기획 요약 -->
@@ -382,7 +466,7 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
   <section>
     <h2>기획 → 구현 대응</h2>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>요구사항</th><th>근거</th><th>프로토타입에서 구현한 것</th></tr></thead>
+      <thead><tr><th>요구사항</th><th>근거</th><th>구현</th></tr></thead>
       <tbody>
         <tr><td class="wrap-cell"><b>R1</b> 반환 순서를 카드 우선으로 통일하고 구조적으로 강제 (Frame 3)</td><td>E01·E03·C02·I02</td><td class="wrap-cell">조건 B: 카드가 먼저 나오고, 카드를 가져가기 전까지 현금 출구가 잠겨 있음</td></tr>
         <tr><td class="wrap-cell"><b>R2</b> 글을 읽지 않아도 알아채는 순서 안내 (Frame 1)</td><td>C01·I01</td><td class="wrap-cell">조건 B: ① 카드 → ② 현금 아이콘 배너, 처리 중·반환 화면에 같은 순서 표시를 반복</td></tr>
@@ -419,7 +503,7 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
 
   <section>
     <h2>한계</h2>
-    <p>실제 ATM 하드웨어가 아니라 웹 화면으로 재현한 프로토타입입니다. "자리 떠나기" 버튼은 걸어 나가는 행동을 대신하므로 실제 현장 행동과 다를 수 있습니다. 참여자 3~5명 규모의 방향 확인용이며, 실제 카드번호·비밀번호는 쓰지 않습니다(모형 카드, 아무 숫자 4자리).</p>
+    <p>실제 ATM 하드웨어가 아니라 웹 화면으로 재현한 테스트 도구입니다. "자리 떠나기" 버튼은 걸어 나가는 행동을 대신하므로 실제 현장 행동과 다를 수 있습니다. 참여자 3~5명 규모의 방향 확인용이며, 실제 카드번호·비밀번호는 쓰지 않습니다(모형 카드, 아무 숫자 4자리).</p>
   </section>
 
   <section>
@@ -434,6 +518,13 @@ td.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:rig
 
 </div>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>급할수록 놓치는 카드 · v1.0 · 실제 카드번호·비밀번호를 쓰지 않습니다</span>
+    <span><a href="https://github.com/Douse7/atm-card-first-prototype">소스 코드 (GitHub)</a></span>
+  </div>
+</footer>
 
 <script>
 (function(){
@@ -651,7 +742,36 @@ function renderPressure(){
 }
 
 /* ---------- render ---------- */
-function render(){ renderScreen(); renderKeypad(); renderSlots(); renderHand(); renderPressure(); renderLog(); renderInfo(); }
+function render(){ renderScreen(); renderKeypad(); renderSlots(); renderHand(); renderPressure(); renderLog(); renderInfo(); renderStepper(); renderStatus(); renderTask(); }
+
+const STEPS = [['idle','카드 넣기'],['notice','안내'],['pin','비밀번호'],['menu','메뉴'],['amount','금액'],['return','반환'],['survey','설문']];
+function stepIndex(){
+  const s = stage === 'processing' || stage === 'complete' ? 'return' : stage;
+  return Math.max(0, STEPS.findIndex(x => x[0] === s));
+}
+function renderStepper(){
+  const i = stepIndex();
+  $('#stepper').innerHTML = STEPS.map((x, k) => '<li class="' + (k < i ? 'done' : k === i ? 'now' : '') + '"' + (k === i ? ' aria-current="step"' : '') + '><span>' + x[1] + '</span></li>').join('');
+}
+function inProgress(){ return !!(T && T.t0 != null && stage !== 'idle'); }
+function renderStatus(){
+  const el = $('#status');
+  const live = inProgress() && stage !== 'survey';
+  el.className = 'status' + (live ? ' live' : stage === 'survey' ? ' done' : '');
+  el.querySelector('span').textContent = !T ? '' :
+    stage === 'idle' ? '대기 중 · 카드를 넣으면 기록 시작' :
+    stage === 'survey' ? '거래 종료 · 설문 응답을 기다리는 중' :
+    '진행 중 · ' + STEPS[stepIndex()][1] + ' 단계';
+}
+function renderTask(){
+  $('#taskText').textContent = stage === 'survey'
+    ? '수고하셨습니다. 아래 설문에 답해 주세요.'
+    : '약속에 늦어 급한 상황입니다. 이 ATM에서 현금 5만원을 찾은 뒤, 볼일이 끝났다고 생각되면 바로 [자리 떠나기]를 누르세요.';
+}
+function setFocus(on){
+  document.body.classList.toggle('focus', on);
+  if(on){ window.scrollTo(0, 0); toast('참여자 화면입니다. Esc 키 또는 오른쪽 위 버튼으로 돌아갑니다'); }
+}
 
 function orderBanner(){
   const cardSt = T.cardTaken ? '완료' : T.cardOut ? '가져가세요' : '먼저';
@@ -818,8 +938,8 @@ function showSurvey(){
   const cash = T.cashLeft ? ['기기에 두고 감','bad'] : T.cashNeverOut ? ['출금 전 떠남','bad'] : T.cashNearMiss ? ['두고 갈 뻔했다가 회수','bad'] : ['회수','good'];
   const scale = (name, lo, hi) => '<div class="scale"><span class="end">' + lo + '</span>' + [1,2,3,4,5].map(v => '<label><input type="radio" name="' + name + '" id="' + name + v + '" value="' + v + '"><span>' + v + '</span></label>').join('') + '<span class="end">' + hi + '</span></div>';
   s.innerHTML =
-    '<div><p class="label">시행 결과 · ' + esc(T.pid) + ' · 조건 ' + T.cond + '</p><h2 style="font-size:20px">거래 직후 설문</h2></div>' +
-    '<dl class="outcome">' +
+    '<div><p class="label researcher-only">시행 결과 · ' + esc(T.pid) + ' · 조건 ' + T.cond + '</p><h2 style="font-size:20px">거래 직후 설문</h2></div>' +
+    '<dl class="outcome researcher-only">' +
       '<div><dt>카드</dt><dd class="' + card[1] + '">' + card[0] + '</dd></div>' +
       '<div><dt>현금</dt><dd class="' + cash[1] + '">' + cash[0] + '</dd></div>' +
       '<div><dt>총 소요 시간</dt><dd>' + sec(T.totalMs) + '초</dd></div>' +
@@ -880,7 +1000,7 @@ function renderResults(){
   const sample = trials.length === 0;
   const data = sample ? SAMPLE : trials;
   $('#sampleNote').hidden = !sample;
-  $('#copyCsv').disabled = sample; $('#clearBtn').disabled = sample;
+  $('#copyCsv').disabled = sample; $('#clearBtn').disabled = sample; $('#dlCsv').disabled = sample;
   const a = summarize(data.filter(t => t.cond === 'A')), b = summarize(data.filter(t => t.cond === 'B'));
   $('#ncount').innerHTML = '<span>A · ' + (a ? a.n : 0) + '회</span><span>B · ' + (b ? b.n : 0) + '회</span>';
   $('#metrics').innerHTML = METRICS.map(([k, label, hint, fmt, maxF]) => {
@@ -903,8 +1023,13 @@ function renderResults(){
   $('#verdict').innerHTML = v.join('');
   $('#tbody').innerHTML = data.map((t, i) => {
     const card = t.cardLeft ? '<span class="pill bad">두고 감</span>' : t.nearMiss ? '<span class="pill near">뻔했음</span>' : '<span class="pill good">회수</span>';
-    return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(t.pid) + '</td><td><span class="pill ' + t.cond + '">' + t.cond + '</span></td><td>' + (t.order === 'card-first' ? '카드 먼저' : '현금 먼저') + '</td><td>' + card + '</td><td class="num">' + sec(t.totalMs) + '초</td><td class="num">' + sec(t.menuMs) + '초</td><td class="num">' + sec(t.noticeMs) + '초</td><td class="num">' + (t.warnings ?? 0) + '</td><td class="num">' + (t.likertPredict ?? '–') + '</td><td class="num">' + (t.likertAnxiety ?? '–') + '</td><td class="wrap-cell">' + esc(t.comment || '') + '</td></tr>';
+    return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(t.pid) + '</td><td><span class="pill ' + t.cond + '">' + t.cond + '</span></td><td>' + (t.order === 'card-first' ? '카드 먼저' : '현금 먼저') + '</td><td>' + card + '</td><td class="num">' + sec(t.totalMs) + '초</td><td class="num">' + sec(t.menuMs) + '초</td><td class="num">' + sec(t.noticeMs) + '초</td><td class="num">' + (t.warnings ?? 0) + '</td><td class="num">' + (t.likertPredict ?? '–') + '</td><td class="num">' + (t.likertAnxiety ?? '–') + '</td><td class="wrap-cell">' + esc(t.comment || '') + '</td><td>' + logCell(t.log) + '</td></tr>';
   }).join('');
+}
+function logCell(s){
+  if(!s) return '<span class="empty">–</span>';
+  const items = s.split(' | ');
+  return '<details><summary>' + items.length + '개 보기</summary><ol>' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>';
 }
 function toCsv(){
   const cols = ['id','date','pid','cond','assigned','order','pressure','beepA','amount','totalMs','noticeMs','menuMs','amountMs','misclicks','keypadSlips','warnings','leaveAttempts','recovered','nearMiss','cardLeft','cashNearMiss','cashLeft','cashNeverOut','likertPredict','likertAnxiety','comment','log'];
@@ -921,6 +1046,7 @@ const VIEWS = ['lab','results','plan'];
 function route(){
   let h = location.hash.slice(1); if(!VIEWS.includes(h)) h = 'lab';
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== h; $('[data-nav="' + v + '"]').setAttribute('aria-current', v === h ? 'page' : 'false'); });
+  if(h !== 'lab') setFocus(false);
   if(h === 'results') renderResults();
 }
 
@@ -935,12 +1061,12 @@ document.addEventListener('click', e => {
   else if(act === 'menu' && stage === 'menu'){
     const item = a.dataset.item;
     if(item === '예금출금'){ T.menuMs = now() - T.menuAt; log('출금 메뉴 선택 (' + sec(T.menuMs) + '초)', 'user'); go('amount'); }
-    else { T.misclicks++; log('다른 메뉴 선택: ' + item, 'err'); screenToast('이 프로토타입에서는 출금만 할 수 있어요'); }
+    else { T.misclicks++; log('다른 메뉴 선택: ' + item, 'err'); screenToast('이 테스트에서는 현금 출금만 할 수 있어요'); }
   }
   else if(act === 'others' && stage === 'menu'){ T.menuOthers = true; log('기타 거래(OTHERS) 열기', 'user'); renderScreen(); }
   else if(act === 'othersBack' && stage === 'menu'){ T.menuOthers = false; log('처음 메뉴로 돌아감', 'user'); renderScreen(); }
   else if(act === 'amt' && stage === 'amount'){ T.amount = +a.dataset.v; log(won(T.amount) + ' 선택', 'user'); renderScreen(); }
-  else if(act === 'direct'){ T.misclicks++; log('직접입력 누름', 'err'); screenToast('직접입력은 이 프로토타입에서 지원하지 않아요'); }
+  else if(act === 'direct'){ T.misclicks++; log('직접입력 누름', 'err'); screenToast('이 테스트에서는 위 금액 중에서 골라 주세요'); }
   else if(act === 'amtOk' && stage === 'amount'){
     if(!T.amount){ screenToast('금액을 먼저 고르세요'); return; }
     T.amountMs = now() - T.amountAt; log('금액 확정 (' + sec(T.amountMs) + '초)', 'user'); go('processing');
@@ -949,11 +1075,12 @@ document.addEventListener('click', e => {
   else if(act === 'takeCash') takeCash();
   else if(act === 'leave') leave();
   else if(act === 'saveNext'){ if(saveTrial()) newTrial(); }
-  else if(act === 'saveView'){ if(saveTrial()){ newTrial(); location.hash = 'results'; } }
+  else if(act === 'saveView'){ if(saveTrial()){ newTrial(); setFocus(false); location.hash = 'results'; } }
   else if(act === 'discard'){ newTrial(); toast('저장하지 않고 새 테스트를 준비했습니다'); }
 });
 document.addEventListener('click', e => { if(e.target.id === 'goBack') goBack(); });
 document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.body.classList.contains('focus') && !overlayOpen){ setFocus(false); return; }
   if(stage === 'pin' && $('#v-lab').hidden === false){
     if(/^\d$/.test(e.key)) pressKey(e.key);
     else if(e.key === 'Enter') pressKey('확인');
@@ -964,7 +1091,30 @@ $('#pid').value = cfg.pid; $('#cond').value = cfg.cond; $('#pressureOpt').checke
 function saveCfg(){ cfg = { pid: $('#pid').value, cond: $('#cond').value, pressure: $('#pressureOpt').checked, beepA: $('#beepA').checked }; store.set('atm-cfg', cfg); renderCondDesc(); }
 ['pid','cond','pressureOpt','beepA'].forEach(id => $('#' + id).addEventListener('change', saveCfg));
 $('#pid').addEventListener('input', saveCfg);
-$('#startBtn').addEventListener('click', () => { saveCfg(); newTrial(); toast('조건 ' + T.cond + ' 테스트를 준비했습니다'); });
+let confirmTimer = null;
+$('#startBtn').addEventListener('click', () => {
+  const b = $('#startBtn');
+  if(inProgress() && !b.classList.contains('confirming')){
+    b.classList.add('confirming'); b.textContent = '진행 중인 시행을 버리고 새로 시작';
+    clearTimeout(confirmTimer);
+    confirmTimer = setTimeout(() => { b.classList.remove('confirming'); b.textContent = '새 테스트 시작'; }, 3500);
+    return;
+  }
+  clearTimeout(confirmTimer); b.classList.remove('confirming'); b.textContent = '새 테스트 시작';
+  saveCfg(); newTrial(); toast('조건 ' + T.cond + ' 테스트를 준비했습니다');
+});
+$('#enterFocus').addEventListener('click', () => setFocus(true));
+$('#exitFocus').addEventListener('click', () => setFocus(false));
+$('#dlCsv').addEventListener('click', () => {
+  const blob = new Blob(['﻿' + toCsv()], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'atm-test-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('CSV 파일을 내려받았습니다 (' + trials.length + '건)');
+});
+try{ if(!localStorage.getItem('atm-seen-guide')){ $('#guide').open = true; localStorage.setItem('atm-seen-guide', '1'); } }catch(e){ $('#guide').open = true; }
 $('#copyCsv').addEventListener('click', () => {
   const csv = toCsv(); const fb = $('#csvFallback');
   const show = () => { fb.hidden = false; fb.value = csv; fb.focus(); fb.select(); toast('자동 복사가 막혀 있어 텍스트를 선택해 두었습니다. Ctrl+C로 복사하세요'); };
